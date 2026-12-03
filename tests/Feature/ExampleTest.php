@@ -15,5 +15,15 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
+        $response->assertSee('Selamat datang kembali');
+    }
+
+    public function test_admin_dashboard_displays_academic_summary(): void
+    {
+        $response = $this->get('/admin');
+
+        $response->assertStatus(200);
+        $response->assertSee('RINGKASAN AKADEMIK');
+        $response->assertSee('Mahasiswa');
     }
 }
