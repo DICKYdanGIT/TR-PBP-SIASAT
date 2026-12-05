@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('study_programs', function (Blueprint $table) {
             $table->id();
-            $table->string('program_code')->unique();
+            $table->string('program_code', 2)->unique();
             $table->string('program_name')->unique();
+            $table->foreignId('faculty_id')->constrained('faculties');
             $table->timestamps();
         });
     }

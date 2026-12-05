@@ -14,15 +14,15 @@ return new class extends Migration
         Schema::create('students', function (Blueprint $table) {
             $table->id();
             $table->string('student_number')->unique();
-            $table->string('name');
-            $table->integer('batch_of');
-            $table->integer('current_semester');
-            $table->integer('total_credits');
-            $table->string('email')->unique();
-            $table->integer('cummulative_gpa');
+            $table->string('name')->nullable();
+            $table->unsignedSmallInteger('batch_of')->nullable();
+            $table->unsignedTinyInteger('current_semester')->nullable();
+            $table->integer('total_credits')->nullable();
+            $table->string('email')->unique()->nullable();
+            $table->decimal('cummulative_gpa', 3, 2)->nullable();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('study_program_id')->constrained('study_programs');
-            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('study_program_id')->nullable()->constrained('study_programs');
+            $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
     }

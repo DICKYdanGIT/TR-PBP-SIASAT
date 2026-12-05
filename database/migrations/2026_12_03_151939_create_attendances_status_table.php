@@ -11,11 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('semesters', function (Blueprint $table) {
+        Schema::create('attendance_status', function (Blueprint $table) {
             $table->id();
-            $table->string('semester_name');
-            $table->year('academic_year');
-            $table->boolean('is_now')->default(false);
+            $table->string('name');
             $table->timestamps();
         });
     }
@@ -25,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('semesters');
+        Schema::dropIfExists('attendance_status');
     }
 };

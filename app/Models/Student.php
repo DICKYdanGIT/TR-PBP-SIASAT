@@ -6,6 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class Student extends Model
 {
+    protected $fillable = [
+        'student_number',
+        'name',
+        'batch_of',
+        'current_semester',
+        'total_credits',
+        'email',
+        'cummulative_gpa',
+        'is_active',
+        'study_program_id',
+        'user_id'
+    ];
+    
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -14,11 +27,6 @@ class Student extends Model
     public function study_program()
     {
         return $this->belongsTo(Study_program::class);
-    }
-
-    public function student_detail()
-    {
-        return $this->hasOne(Student_detail::class);
     }
 
     public function study_plan()

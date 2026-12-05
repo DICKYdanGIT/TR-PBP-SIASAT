@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('study_plans', function (Blueprint $table) {
             $table->id();
             $table->boolean('status')->default(true);
-            $table->foreignId('student_id')->constrained('students');
-            $table->foreignId('semester_id')->constrained('semesters');
+            $table->foreignId('student_id')->unique()->constrained('students');
+            $table->foreignId('semester_id')->unique()->constrained('semesters');
             $table->timestamps();
         });
     }

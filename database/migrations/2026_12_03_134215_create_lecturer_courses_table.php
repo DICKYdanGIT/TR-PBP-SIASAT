@@ -15,6 +15,12 @@ return new class extends Migration
             $table->id();
             $table->foreignId('lecturer_id')->constrained('lecturers');
             $table->foreignId('course_id')->constrained('courses');
+            $table->foreignId('semester_id')->constrained('semesters');
+            $table->integer('day');
+            $table->time('time_start');
+            $table->time('time_end');
+            $table->string('room');
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

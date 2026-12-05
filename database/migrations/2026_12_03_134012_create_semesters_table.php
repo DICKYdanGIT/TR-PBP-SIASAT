@@ -11,12 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('grades', function (Blueprint $table) {
+        Schema::create('semesters', function (Blueprint $table) {
             $table->id();
-            $table->integer('score');
-            $table->integer('grade_point');
-            $table->boolean('is_passed');
-            $table->foreignId('study_plan_detail_id')->constrained('study_plan_details');
+            $table->string('semester_name');
+            $table->year('academic_year');
+            $table->boolean('is_active')->default(false);
             $table->timestamps();
         });
     }
@@ -26,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('grades');
+        Schema::dropIfExists('semesters');
     }
 };

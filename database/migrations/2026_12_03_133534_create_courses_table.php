@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->string('course_code')->unique();
-            $table->string('course_name')->unique();
-            $table->integer('credit_units');
+            $table->string('course_name');
+            $table->unsignedTinyInteger('credit_units');
             $table->boolean('status')->default(true);
             $table->foreignId('study_program_id')->constrained('study_programs');
             $table->timestamps();

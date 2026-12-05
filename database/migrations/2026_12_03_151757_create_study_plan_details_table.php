@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('study_plan_details', function (Blueprint $table) {
             $table->id();
-            $table->integer('total_score');
-            $table->string('grade_letter', 1);
-            $table->foreignId('study_plan_id')->constrained('study_plans');
-            $table->foreignId('course_detail_id')->constrained('course_details');
+            $table->decimal('total_score', 5, 2)->nullable();
+            $table->string('grade_letter', 2)->nullable();
+            $table->boolean('is_passed')->default(false)->nullable();
+            $table->foreignId('study_plan_id')->unique()->constrained('study_plans');
+            $table->foreignId('lecturer_course_id')->unique()->constrained('lecturer_courses');
             $table->timestamps();
         });
     }

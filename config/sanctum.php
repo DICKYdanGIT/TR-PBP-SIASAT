@@ -7,6 +7,8 @@ use Laravel\Sanctum\Sanctum;
 
 return [
 
+    'token_name' => env('SANCTUM_TOKEN_NAME'),
+
     /*
     |--------------------------------------------------------------------------
     | Stateful Domains
@@ -83,5 +85,4 @@ return [
         'encrypt_cookies' => EncryptCookies::class,
         'validate_csrf_token' => ValidateCsrfToken::class,
     ],
-
 ];

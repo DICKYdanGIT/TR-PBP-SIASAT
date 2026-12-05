@@ -11,15 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('lecturer_details', function (Blueprint $table) {
+        Schema::create('nim_sequences', function (Blueprint $table) {
             $table->id();
-            $table->string('phone_number');
-            $table->string('bank_number');
-            $table->string('bank_name');
-            $table->boolean('gender');
-            $table->integer('education_level');
-            $table->foreignId('lecturer_id')->constrained('lecturers');
+            $table->foreignId('study_program_id')->constrained('study_programs')->restrictOnDelete();
+            $table->year('batch_of');
+            $table->unsignedInteger('last_sequence')->default(0);
             $table->timestamps();
+            $table->unique(['study_program_id', 'batch_of'],'nim_sequences_program_batch_unique');
         });
     }
 
@@ -28,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('lecturer_details');
+        Schema::dropIfExists('nim_sequences');
     }
 };
