@@ -3,9 +3,9 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('admin.login');
+    return view('student-dashboard');
 });
 
 Route::get('/admin', function () {
-    return view('admin.dashboard');
+    return view('student-dashboard');
 })->name('admin.dashboard');
