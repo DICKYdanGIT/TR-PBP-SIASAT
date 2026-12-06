@@ -33,7 +33,7 @@ class CourseController extends Controller
         $validated = $request->validate([
             'course_code' => ['required', 'string', 'max:10', 'unique:courses,course_code'],
             'course_name' => ['required', 'string', 'max:255', 'unique:courses,course_name'],
-            'credit_units' => ['required', 'integer'],
+            'credit_units' => ['required', 'integer', 'max:150'],
             'status' => ['required', 'boolean'],
             'study_program_id' => ['required', 'exists:study_programs,id'],
         ]);
@@ -53,7 +53,7 @@ class CourseController extends Controller
         $validated = $request->validate([
             'course_code' => ['required', 'string', 'max:10', Rule::unique('courses', 'course_code')->ignore($course->id)],
             'course_name' => ['required', 'string', 'max:255', Rule::unique('courses', 'course_name')->ignore($course->id)],
-            'credit_units' => ['required', 'integer'],
+            'credit_units' => ['required', 'integer', 'max:150'],
             'status' => ['required', 'boolean'],
             'study_program_id' => ['required', 'exists:study_programs,id'],
         ]);

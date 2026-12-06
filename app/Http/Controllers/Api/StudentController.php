@@ -58,8 +58,8 @@ class StudentController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'batch_of' => ['nullable', 'integer'],
-            'current_semester' => ['nullable', 'integer'],
-            'total_credits' => ['nullable', 'integer'],
+            'current_semester' => ['nullable', 'integer', 'max:20'],
+            'total_credits' => ['nullable', 'integer', 'max:150'],
             'email' => ['nullable', 'email', Rule::unique('students', 'email')->ignore($student->id)],
             'cummulative_gpa' => ['nullable', 'numeric', 'between:0,4'],
             'is_active' => ['boolean'],
