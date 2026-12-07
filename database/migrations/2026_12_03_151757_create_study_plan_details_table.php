@@ -16,8 +16,8 @@ return new class extends Migration
             $table->decimal('total_score', 5, 2)->nullable();
             $table->string('grade_letter', 2)->nullable();
             $table->boolean('is_passed')->default(false)->nullable();
-            $table->foreignId('study_plan_id')->unique()->constrained('study_plans');
-            $table->foreignId('lecturer_course_id')->unique()->constrained('lecturer_courses');
+            $table->foreignId('study_plan_id')->constrained('study_plans')->cascadeOnDelete();;
+            $table->foreignId('lecturer_course_id')->constrained('lecturer_courses');
             $table->timestamps();
         });
     }
