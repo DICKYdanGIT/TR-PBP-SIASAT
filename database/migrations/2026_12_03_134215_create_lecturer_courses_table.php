@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('lecturer_courses', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('lecturer_id')->constrained('lecturers');
-            $table->foreignId('course_id')->constrained('courses');
+            $table->foreignId('lecturer_id')->constrained('lecturers')->cascadeOnDelete();;
+            $table->foreignId('course_id')->constrained('courses')->cascadeOnDelete();;
             $table->foreignId('semester_id')->constrained('semesters');
             $table->integer('day');
             $table->time('time_start');
