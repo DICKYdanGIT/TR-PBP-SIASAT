@@ -14,6 +14,13 @@ class Lecturer extends Model
         'user_id'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

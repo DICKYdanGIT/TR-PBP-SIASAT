@@ -14,6 +14,14 @@ class Course extends Model
         'study_program_id'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'credit_units' => 'integer',
+            'status' => 'boolean',
+        ];
+    }
+
     public function lecturer_course()
     {
         return $this->hasMany(Lecturer_course::class);

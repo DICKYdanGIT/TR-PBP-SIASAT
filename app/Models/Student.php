@@ -19,6 +19,17 @@ class Student extends Model
         'user_id'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'batch_of' => 'integer',
+            'current_semester' => 'integer',
+            'total_credits' => 'integer',
+            'cummulative_gpa' => 'decimal:2',
+            'is_active' => 'boolean',
+        ];
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

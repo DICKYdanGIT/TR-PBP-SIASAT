@@ -11,6 +11,15 @@ class Semester extends Model
         'academic_year',
         'is_active'
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'academic_year' => 'integer',
+            'is_active' => 'boolean',
+        ];
+    }
+
     public function study_plan()
     {
         return $this->hasMany(Study_plan::class);

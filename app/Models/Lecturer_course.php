@@ -17,6 +17,14 @@ class Lecturer_course extends Model
         'semester_id'
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'day' => 'integer',
+            'status' => 'boolean',
+        ];
+    }
+
     public function lecturer()
     {
         return $this->belongsTo(Lecturer::class);

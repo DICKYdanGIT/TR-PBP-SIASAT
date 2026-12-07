@@ -18,6 +18,15 @@ class Attendance extends Model
         'study_plan_detail_id',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'attendance_date' => 'date:Y-m-d',
+            'attendance_time' => 'datetime',
+            'task_score' => 'integer',
+        ];
+    }
+
     public function study_plan_detail()
     {
         return $this->belongsTo(Study_plan_detail::class);

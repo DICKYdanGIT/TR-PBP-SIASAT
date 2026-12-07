@@ -137,6 +137,12 @@ a {
     gap: 7px;
 }
 
+.side-nav.admin-nav {
+    max-height: calc(100vh - 260px);
+    overflow-y: auto;
+    padding-right: 3px;
+}
+
 .nav-link {
     display: flex;
     align-items: center;
@@ -489,7 +495,9 @@ a {
     font-weight: 700;
 }
 
-.field input {
+.field input,
+.field select,
+.field textarea {
     width: 100%;
     min-height: 47px;
     padding: 12px 13px;
@@ -503,11 +511,19 @@ a {
     transition: border-color .18s ease, box-shadow .18s ease;
 }
 
-.field input::placeholder {
+.field textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
     color: #aaa597;
 }
 
-.field input:focus {
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
     border-color: var(--purple);
     box-shadow: 0 0 0 3px rgb(137 105 187 / 13%);
 }
@@ -1150,7 +1166,8 @@ a {
 }
 
 .record-fields .field input,
-.record-fields .field select {
+.record-fields .field select,
+.record-fields .field textarea {
     width: 100%;
     min-height: 42px;
     padding: 9px 10px;
@@ -1162,8 +1179,14 @@ a {
     font-size: 12px;
 }
 
+.record-fields .field textarea {
+    min-height: 70px;
+    resize: vertical;
+}
+
 .record-fields .field input:focus,
-.record-fields .field select:focus {
+.record-fields .field select:focus,
+.record-fields .field textarea:focus {
     border-color: var(--purple);
     box-shadow: 0 0 0 3px rgb(137 105 187 / 13%);
 }

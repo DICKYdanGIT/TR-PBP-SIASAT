@@ -18,15 +18,15 @@ class AuthController extends Controller
         $validated = $request->validate([
             'user_number' => ['required', 'string', 'max:20', 'unique:users,user_number'],
             'password' => ['required', 'string', 'min:5'],
-            'batch_of' => ['required', 'integer', 'digits:4'],
+            'batch_of' => ['required', 'integer', 'between:1900,'.(now()->year + 1)],
             'study_program_id' => ['required', 'exists:study_programs,id'],
-            'role_id' => ['required', 'exists:roles,id'],
         ]);
 
+        $role = Role::where('name', 'mahasiswa')->firstOrFail();
         $user = User::create([
             'user_number' => $validated['user_number'],
             'password' => $validated['password'],
-            'role_id' => $validated['role_id'],
+            'role_id' => $role->id,
         ]);
         $student = Student::create([
             'student_number' => $validated['user_number'],

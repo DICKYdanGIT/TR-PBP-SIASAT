@@ -44,9 +44,10 @@ class AdminManagementTest extends TestCase
         ]);
     }
 
-    public function test_student_registration_creates_an_account_for_the_selected_role(): void
+    public function test_student_registration_cannot_assign_an_admin_role(): void
     {
         $role = Role::create(['name' => 'mahasiswa']);
+        $adminRole = Role::create(['name' => 'admin']);
         $faculty = Faculty::create(['faculty_name' => 'Fakultas Demo']);
         $program = Study_program::create([
             'program_code' => '98',
@@ -59,7 +60,7 @@ class AdminManagementTest extends TestCase
             'password' => 'password',
             'batch_of' => 2025,
             'study_program_id' => $program->id,
-            'role_id' => $role->id,
+            'role_id' => $adminRole->id,
         ])->assertCreated()
             ->assertJsonPath('student.student_number', 'S-200');
 
@@ -67,6 +68,51 @@ class AdminManagementTest extends TestCase
             'user_number' => 'S-200',
             'role_id' => $role->id,
         ]);
+    }
+
+    public function test_students_cannot_access_admin_data_endpoints(): void
+    {
+        $role = Role::create(['name' => 'mahasiswa']);
+        $user = User::create([
+            'user_number' => 'S-300',
+            'password' => 'password',
+            'role_id' => $role->id,
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/students')
+            ->assertForbidden();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/faculties', ['faculty_name' => 'Terlarang'])
+            ->assertForbidden();
+    }
+
+    public function test_course_credit_units_must_be_positive_and_within_a_semester_limit(): void
+    {
+        $role = Role::create(['name' => 'admin']);
+        $user = User::create([
+            'user_number' => 'A-300',
+            'password' => 'password',
+            'role_id' => $role->id,
+        ]);
+        $faculty = Faculty::create(['faculty_name' => 'Fakultas Demo']);
+        $program = Study_program::create([
+            'program_code' => '97',
+            'program_name' => 'Program Validasi',
+            'faculty_id' => $faculty->id,
+        ]);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson('/api/courses', [
+                'course_code' => 'IF102',
+                'course_name' => 'Mata Kuliah Tidak Valid',
+                'credit_units' => 0,
+                'status' => true,
+                'study_program_id' => $program->id,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('credit_units');
     }
 
     public function test_study_plan_list_includes_its_existing_detail_relation(): void
@@ -124,10 +170,11 @@ class AdminManagementTest extends TestCase
                 'course_code' => $course->course_code,
                 'course_name' => $course->course_name,
                 'credit_units' => $course->credit_units,
-                'status' => $course->status,
+                'status' => false,
                 'study_program_id' => $program->id,
             ])
             ->assertOk()
-            ->assertJsonPath('data.course_code', 'IF101');
+            ->assertJsonPath('data.course_code', 'IF101')
+            ->assertJsonPath('data.status', false);
     }
 }

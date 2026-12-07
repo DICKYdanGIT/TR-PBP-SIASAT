@@ -10,7 +10,7 @@ class LecturerCourseController extends Controller
 {
     public function index()
         {
-            $lecturer_courses = Lecturer_course::with('course', 'lecturer')
+            $lecturer_courses = Lecturer_course::with('course', 'lecturer', 'semester')
                 ->latest()->get();
 
             return response()->json([
@@ -20,7 +20,7 @@ class LecturerCourseController extends Controller
 
     public function show(Lecturer_course $lecturer_course)
         {
-            $lecturer_course->load('course', 'lecturer');
+            $lecturer_course->load('course', 'lecturer', 'semester');
 
             return response()->json([
                 'data' => $lecturer_course,
@@ -33,8 +33,8 @@ class LecturerCourseController extends Controller
                 'lecturer_id' => ['required', 'integer', 'exists:lecturers,id'],
                 'course_id' => ['required', 'integer', 'exists:courses,id'],
                 'day' => ['required', 'integer', 'between:1,7'],
-                'time_start' => ['required', 'date_format:H:i:s'],
-                'time_end' => ['required', 'date_format:H:i:s', 'after:time_start'],
+                'time_start' => ['required', 'date_format:H:i,H:i:s'],
+                'time_end' => ['required', 'date_format:H:i,H:i:s', 'after:time_start'],
                 'room' => ['required', 'string', 'max:255'],
                 'status' => ['required', 'boolean'],
                 'semester_id' => ['required', 'integer', 'exists:semesters,id'],
@@ -42,7 +42,7 @@ class LecturerCourseController extends Controller
 
             $lecturer_course = Lecturer_course::create($validated);
 
-            $lecturer_course->load('course', 'lecturer');
+            $lecturer_course->load('course', 'lecturer', 'semester');
 
             return response()->json([
                 'message' => 'Lecturer course created successfully',
@@ -56,8 +56,8 @@ class LecturerCourseController extends Controller
                 'lecturer_id' => ['required', 'integer', 'exists:lecturers,id'],
                 'course_id' => ['required', 'integer', 'exists:courses,id'],
                 'day' => ['required', 'integer', 'between:1,7'],
-                'time_start' => ['required', 'date_format:H:i:s'],
-                'time_end' => ['required', 'date_format:H:i:s', 'after:time_start'],
+                'time_start' => ['required', 'date_format:H:i,H:i:s'],
+                'time_end' => ['required', 'date_format:H:i,H:i:s', 'after:time_start'],
                 'room' => ['required', 'string', 'max:255'],
                 'status' => ['required', 'boolean'],
                 'semester_id' => ['required', 'integer', 'exists:semesters,id'],

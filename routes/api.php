@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\StudyPlanController;
 use App\Http\Controllers\Api\StudyPlanDetailController;
 use App\Http\Controllers\Api\StudyProgramController;
 use App\Http\Controllers\Api\UserController;
+use App\Models\Attendance_status;
 use App\Models\Role;
 use Illuminate\Support\Facades\Route;
 
@@ -57,15 +58,17 @@ GET /api/users
 Menampilkan seluruh data user.
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::get('/users', [UserController::class, 'index']);
-    Route::get('/student-dashboard', [StudentController::class, 'dashboard']);
     Route::get('/roles', function () {
         return response()->json([
             'data' => Role::query()->select('id', 'name')->orderBy('name')->get(),
         ]);
     });
 });
+
+Route::middleware(['auth:sanctum', 'role:mahasiswa'])
+    ->get('/student-dashboard', [StudentController::class, 'dashboard']);
 
 /*
 |--------------------------------------------------------------------------
@@ -83,7 +86,7 @@ Route::middleware('auth:sanctum')->group(function () {
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('faculties', FacultyController::class);
 });
 
@@ -105,7 +108,7 @@ Route::middleware('auth:sanctum')->group(function () {
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('study-programs', StudyProgramController::class);
 });
 
@@ -127,14 +130,13 @@ Route::middleware('auth:sanctum')->group(function () {
 |     "current_semester": 5,
 |     "total_credits": 80,
 |     "email": "budi@example.com",
-|     "cummulative_gpa": 3.50,
 |     "is_active": true,
 |     "study_program_id": 1,
 |     "user_id": 2
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('students', StudentController::class);
 });
 
@@ -158,7 +160,7 @@ Route::middleware('auth:sanctum')->group(function () {
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('lecturers', LecturerController::class);
 });
 
@@ -182,7 +184,7 @@ Route::middleware('auth:sanctum')->group(function () {
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('courses', CourseController::class);
 });
 
@@ -200,11 +202,11 @@ Route::middleware('auth:sanctum')->group(function () {
 | {
 |     "semester_name": "Ganjil",
 |     "academic_year": 2026,
-|     "is_now": true
+|     "is_active": true
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('semesters', SemesterController::class);
 });
 
@@ -223,7 +225,7 @@ Route::middleware('auth:sanctum')->group(function () {
 |     "lecturer_id": 1,
 |     "course_id": 1,
 |     "semester_id": 1,
-|     "day": "Monday",
+|     "day": 1,
 |     "time_start": "08:00",
 |     "time_end": "10:30",
 |     "room": "R101",
@@ -231,7 +233,7 @@ Route::middleware('auth:sanctum')->group(function () {
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('lecturer-courses', LecturerCourseController::class);
 });
 
@@ -260,7 +262,7 @@ Route::middleware('auth:sanctum')->group(function () {
 | }
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('study-plans', StudyPlanController::class);
 });
 
@@ -284,9 +286,10 @@ Route::middleware('auth:sanctum')->group(function () {
 | - Semester KST harus sama dengan semester jadwal.
 | - Jadwal kuliah harus aktif.
 | - Tidak boleh mengambil jadwal yang sama dua kali dalam satu KST.
+| - Total SKS dibatasi berdasarkan matriks IPK dan IPS semester sebelumnya.
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
     Route::apiResource('study-plan-details', StudyPlanDetailController::class);
 });
 
@@ -305,7 +308,7 @@ Route::middleware('auth:sanctum')->group(function () {
 |     "meeting_number": 1,
 |     "attendance_status_id": 1,
 |     "attendance_date": "2026-12-06",
-|     "attendance_time": "08:00",
+|     "attendance_time": "2026-12-06T08:00",
 |     "lesson_material": "Pengenalan Laravel",
 |     "task_title": "Tugas CRUD",
 |     "task_description": "Membuat CRUD menggunakan Laravel",
@@ -318,11 +321,17 @@ Route::middleware('auth:sanctum')->group(function () {
 | - Boleh null jika belum dinilai.
 |
 | Nilai akhir KST dihitung otomatis:
-| - total_score  : Rata-rata nilai tugas.
-| - grade_letter : Nilai huruf A sampai E.
-| - is_passed    : Status kelulusan.
+| - total_score  : Rata-rata nilai tugas, dibulatkan ke bawah.
+| - grade_letter : Nilai huruf A, AB, B, BC, C, CD, D, atau E.
+| - is_passed    : Status kelulusan berdasarkan nilai minimum C.
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::get('/attendance-statuses', function () {
+        return response()->json([
+            'data' => Attendance_status::query()->select('id', 'name')->orderBy('id')->get(),
+        ]);
+    });
+
     Route::apiResource('attendances', AttendanceController::class);
 });

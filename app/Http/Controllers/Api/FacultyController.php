@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Faculty;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class FacultyController extends Controller
 {
@@ -46,7 +47,7 @@ class FacultyController extends Controller
     public function update(Request $request, Faculty $faculty)
         {
             $validated = $request->validate([
-                'faculty_name' => ['required', 'string', 'max:255', 'unique:faculties,faculty_name'],
+                'faculty_name' => ['required', 'string', 'max:255', Rule::unique('faculties', 'faculty_name')->ignore($faculty->id)],
             ]);
 
             $faculty->update($validated);

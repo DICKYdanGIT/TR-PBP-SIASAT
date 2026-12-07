@@ -33,23 +33,22 @@ const adminModules = {
             { label: 'NIM', value: (row) => row.student_number },
             { label: 'Nama', value: (row) => row.name || 'Belum diisi' },
             { label: 'Program studi', value: (row) => row.study_program?.program_name || '-' },
-            { label: 'Angkatan', value: (row) => row.batch_of || '-' },
+            { label: 'Tahun angkatan', value: (row) => row.batch_of || '-' },
+            { label: 'Status', value: (row) => isEnabled(row.is_active) ? 'Aktif' : 'Tidak aktif' },
         ],
         fields: {
             create: [
                 { name: 'user_number', label: 'NIM / nomor pengguna', required: true },
                 { name: 'password', label: 'Password awal', type: 'password', required: true },
-                { name: 'batch_of', label: 'Angkatan', type: 'number', required: true },
+                { name: 'batch_of', label: 'Tahun angkatan', type: 'number', min: 1900, max: new Date().getFullYear() + 1, required: true },
                 { name: 'study_program_id', label: 'Program studi', type: 'select', numeric: true, options: () => adminLookups.programs.map((program) => ({ value: program.id, label: program.program_name })) },
-                { name: 'role_id', label: 'Peran akun', type: 'select', numeric: true, options: () => adminLookups.roles.filter((role) => role.name === 'mahasiswa').map((role) => ({ value: role.id, label: role.name })) },
             ],
             edit: [
                 { name: 'name', label: 'Nama lengkap', required: true },
-                { name: 'batch_of', label: 'Angkatan', type: 'number' },
-                { name: 'current_semester', label: 'Semester berjalan', type: 'number' },
-                { name: 'total_credits', label: 'Total SKS', type: 'number' },
+                { name: 'batch_of', label: 'Tahun angkatan', type: 'number', min: 1900, max: new Date().getFullYear() + 1 },
+                { name: 'current_semester', label: 'Semester berjalan', type: 'number', min: 1, max: 14 },
+                { name: 'total_credits', label: 'Total SKS', type: 'number', min: 0, max: 200 },
                 { name: 'email', label: 'Email', type: 'email' },
-                { name: 'cummulative_gpa', label: 'IPK kumulatif', type: 'number', step: '0.01' },
                 { name: 'is_active', label: 'Status mahasiswa', type: 'select', boolean: true, options: statusOptions },
                 { name: 'study_program_id', label: 'Program studi', type: 'select', numeric: true, options: () => adminLookups.programs.map((program) => ({ value: program.id, label: program.program_name })) },
             ],
@@ -63,7 +62,7 @@ const adminModules = {
             { label: 'Nomor dosen', value: (row) => row.lecturer_number },
             { label: 'Nama', value: (row) => row.name || 'Belum diisi' },
             { label: 'Email', value: (row) => row.email || '-' },
-            { label: 'Status', value: (row) => row.is_active ? 'Aktif' : 'Tidak aktif' },
+            { label: 'Status', value: (row) => isEnabled(row.is_active) ? 'Aktif' : 'Tidak aktif' },
         ],
         fields: {
             create: [
@@ -87,6 +86,7 @@ const adminModules = {
             { label: 'Nama mata kuliah', value: (row) => row.course_name },
             { label: 'SKS', value: (row) => row.credit_units },
             { label: 'Program studi', value: (row) => row.study_program?.program_name || '-' },
+            { label: 'Status', value: (row) => isEnabled(row.status) ? 'Aktif' : 'Tidak aktif' },
         ],
         fields: {
             create: courseFields,
@@ -99,7 +99,7 @@ const adminModules = {
         columns: [
             { label: 'Semester', value: (row) => row.semester_name },
             { label: 'Tahun akademik', value: (row) => row.academic_year },
-            { label: 'Status', value: (row) => row.is_active ? 'Aktif' : 'Tidak aktif' },
+            { label: 'Status', value: (row) => isEnabled(row.is_active) ? 'Aktif' : 'Tidak aktif' },
         ],
         fields: {
             create: semesterFields,
@@ -113,11 +113,83 @@ const adminModules = {
             { label: 'Mahasiswa', value: (row) => row.student?.name || row.student?.student_number || '-' },
             { label: 'Semester', value: (row) => `${row.semester?.semester_name || '-'} ${row.semester?.academic_year || ''}` },
             { label: 'Mata kuliah', value: (row) => row.study_plan_detail?.length ?? 0 },
-            { label: 'Status', value: (row) => row.status ? 'Aktif' : 'Tidak aktif' },
+            { label: 'Status', value: (row) => isEnabled(row.status) ? 'Aktif' : 'Tidak aktif' },
         ],
         fields: {
             create: studyPlanFields,
             edit: studyPlanFields,
+        },
+    },
+    faculties: {
+        title: 'Fakultas',
+        endpoint: 'faculties',
+        columns: [
+            { label: 'Nama fakultas', value: (row) => row.faculty_name },
+        ],
+        fields: {
+            create: facultyFields,
+            edit: facultyFields,
+        },
+    },
+    studyPrograms: {
+        title: 'Program studi',
+        endpoint: 'study-programs',
+        columns: [
+            { label: 'Kode', value: (row) => row.program_code },
+            { label: 'Nama program studi', value: (row) => row.program_name },
+            { label: 'Fakultas', value: (row) => row.faculty?.faculty_name || '-' },
+        ],
+        fields: {
+            create: studyProgramFields,
+            edit: studyProgramFields,
+        },
+    },
+    lecturerCourses: {
+        title: 'Jadwal dosen',
+        endpoint: 'lecturer-courses',
+        columns: [
+            { label: 'Mata kuliah', value: (row) => row.course?.course_name || '-' },
+            { label: 'Dosen', value: (row) => row.lecturer?.name || '-' },
+            { label: 'Hari', value: (row) => dayName(row.day) },
+            { label: 'Waktu', value: (row) => `${formatTime(row.time_start)}–${formatTime(row.time_end)}` },
+            { label: 'Ruang', value: (row) => row.room },
+            { label: 'Semester', value: (row) => `${row.semester?.semester_name || '-'} ${row.semester?.academic_year || ''}` },
+        ],
+        fields: {
+            create: lecturerCourseFields,
+            edit: lecturerCourseFields,
+        },
+    },
+    studyPlanDetails: {
+        title: 'Detail KST',
+        endpoint: 'study-plan-details',
+        columns: [
+            { label: 'KST mahasiswa', value: (row) => studyPlanLabel(row.study_plan) },
+            { label: 'Mata kuliah', value: (row) => row.lecturer_course?.course?.course_name || '-' },
+            { label: 'Dosen', value: (row) => row.lecturer_course?.lecturer?.name || '-' },
+            { label: 'SKS', value: (row) => row.lecturer_course?.course?.credit_units ?? '-' },
+            { label: 'Total nilai', value: (row) => row.total_score ?? 'Belum dinilai' },
+            { label: 'Grade', value: (row) => row.grade_letter || 'Belum dinilai' },
+        ],
+        fields: {
+            create: studyPlanDetailFields,
+            edit: studyPlanDetailFields,
+        },
+    },
+    attendances: {
+        title: 'Presensi & tugas',
+        endpoint: 'attendances',
+        columns: [
+            { label: 'Mahasiswa · mata kuliah', value: (row) => attendanceDetailLabel(row.study_plan_detail) },
+            { label: 'Pertemuan', value: (row) => row.meeting_number },
+            { label: 'Status', value: (row) => row.attendance_status?.name || '-' },
+            { label: 'Tanggal', value: (row) => row.attendance_date || '-' },
+            { label: 'Tugas', value: (row) => row.task_title || '-' },
+            { label: 'Nilai tugas', value: (row) => row.task_score ?? '-' },
+        ],
+        fields: {
+            create: attendanceFields,
+            edit: attendanceFields,
         },
     },
 };
@@ -129,11 +201,15 @@ function statusOptions() {
     ];
 }
 
+function isEnabled(value) {
+    return value === true || value === 1 || value === '1' || value === 'true';
+}
+
 function courseFields() {
     return [
         { name: 'course_code', label: 'Kode mata kuliah', required: true },
         { name: 'course_name', label: 'Nama mata kuliah', required: true },
-        { name: 'credit_units', label: 'Jumlah SKS', type: 'number', required: true },
+        { name: 'credit_units', label: 'Jumlah SKS', type: 'number', min: 1, max: 20, required: true },
         { name: 'status', label: 'Status', type: 'select', boolean: true, options: statusOptions, required: true },
         { name: 'study_program_id', label: 'Program studi', type: 'select', numeric: true, options: () => adminLookups.programs.map((program) => ({ value: program.id, label: program.program_name })), required: true },
     ];
@@ -155,8 +231,100 @@ function studyPlanFields() {
     ];
 }
 
+function facultyFields() {
+    return [
+        { name: 'faculty_name', label: 'Nama fakultas', required: true },
+    ];
+}
+
+function studyProgramFields() {
+    return [
+        { name: 'program_code', label: 'Kode program studi', required: true },
+        { name: 'program_name', label: 'Nama program studi', required: true },
+        { name: 'faculty_id', label: 'Fakultas', type: 'select', numeric: true, options: () => adminLookups.faculties.map((faculty) => ({ value: faculty.id, label: faculty.faculty_name })), required: true },
+    ];
+}
+
+function lecturerCourseFields() {
+    return [
+        { name: 'lecturer_id', label: 'Dosen', type: 'select', numeric: true, options: () => adminLookups.lecturers.map((lecturer) => ({ value: lecturer.id, label: lecturer.name || lecturer.lecturer_number })), required: true },
+        { name: 'course_id', label: 'Mata kuliah', type: 'select', numeric: true, options: () => adminLookups.courses.map((course) => ({ value: course.id, label: `${course.course_code} · ${course.course_name} (${course.credit_units} SKS)` })), required: true },
+        { name: 'semester_id', label: 'Semester', type: 'select', numeric: true, options: () => adminLookups.semesters.map((semester) => ({ value: semester.id, label: `${semester.semester_name} ${semester.academic_year}` })), required: true },
+        { name: 'day', label: 'Hari', type: 'select', numeric: true, options: () => dayOptions(), required: true },
+        { name: 'time_start', label: 'Jam mulai', type: 'time', required: true },
+        { name: 'time_end', label: 'Jam selesai', type: 'time', required: true },
+        { name: 'room', label: 'Ruang', required: true },
+        { name: 'status', label: 'Status jadwal', type: 'select', boolean: true, options: statusOptions, required: true },
+    ];
+}
+
+function studyPlanDetailFields() {
+    return [
+        { name: 'study_plan_id', label: 'KST', type: 'select', numeric: true, options: () => adminLookups.studyPlans.map((plan) => ({ value: plan.id, label: studyPlanLabel(plan) })), required: true },
+        { name: 'lecturer_course_id', label: 'Jadwal mata kuliah', type: 'select', numeric: true, options: () => adminLookups.lecturerCourses.map((slot) => ({ value: slot.id, label: `${slot.course?.course_code || ''} · ${slot.course?.course_name || 'Mata kuliah'} — ${slot.lecturer?.name || 'Dosen'}` })), required: true },
+    ];
+}
+
+function attendanceFields() {
+    return [
+        { name: 'study_plan_detail_id', label: 'Mahasiswa · mata kuliah', type: 'select', numeric: true, options: () => adminLookups.studyPlanDetails.map((detail) => ({ value: detail.id, label: attendanceDetailLabel(detail) })), required: true },
+        { name: 'meeting_number', label: 'Pertemuan ke-', type: 'number', min: 1, required: true },
+        { name: 'attendance_status_id', label: 'Status kehadiran', type: 'select', numeric: true, options: () => adminLookups.attendanceStatuses.map((status) => ({ value: status.id, label: status.name })), required: true },
+        { name: 'attendance_date', label: 'Tanggal pertemuan', type: 'date', required: true },
+        { name: 'attendance_time', label: 'Waktu pertemuan', type: 'datetime-local', required: true },
+        { name: 'lesson_material', label: 'Materi pertemuan', type: 'textarea' },
+        { name: 'task_title', label: 'Judul tugas' },
+        { name: 'task_description', label: 'Deskripsi tugas', type: 'textarea' },
+        { name: 'task_score', label: 'Nilai tugas', type: 'number', min: 0, max: 100 },
+    ];
+}
+
+function dayOptions() {
+    return ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+        .map((label, index) => ({ value: index + 1, label }));
+}
+
+function dayName(day) {
+    return dayOptions().find((option) => Number(option.value) === Number(day))?.label || '-';
+}
+
+function formatTime(value) {
+    return value ? String(value).slice(0, 5) : '-';
+}
+
+function studyPlanLabel(plan) {
+    if (!plan) {
+        return '-';
+    }
+
+    const student = plan.student?.name || plan.student?.student_number || 'Mahasiswa';
+    const semester = `${plan.semester?.semester_name || 'Semester'} ${plan.semester?.academic_year || ''}`.trim();
+    return `${student} · ${semester}`;
+}
+
+function attendanceDetailLabel(detail) {
+    if (!detail) {
+        return '-';
+    }
+
+    const student = detail.study_plan?.student?.name || detail.study_plan?.student?.student_number || 'Mahasiswa';
+    const course = detail.lecturer_course?.course?.course_name || 'Mata kuliah';
+    return `${student} · ${course}`;
+}
+
 let adminData = {};
-let adminLookups = { programs: [], roles: [], students: [], semesters: [] };
+let adminLookups = {
+    faculties: [],
+    programs: [],
+    students: [],
+    lecturers: [],
+    courses: [],
+    semesters: [],
+    studyPlans: [],
+    lecturerCourses: [],
+    studyPlanDetails: [],
+    attendanceStatuses: [],
+};
 let activeAdminModule = 'overview';
 let editingRecord = null;
 
@@ -201,6 +369,7 @@ function showDashboard() {
     dashboardView.hidden = false;
     adminView.hidden = true;
     pageName.textContent = 'Dashboard mahasiswa';
+    sideNav.classList.remove('admin-nav');
     sideNav.innerHTML = `
         <a class="nav-link active" href="#dashboard-home"><span class="nav-icon">⌂</span>Dashboard</a>
         <a class="nav-link" href="#study-plans-section"><span class="nav-icon">▤</span>Kartu Studi</a>
@@ -215,6 +384,7 @@ function showAdmin(user) {
     dashboardView.hidden = true;
     adminView.hidden = false;
     pageName.textContent = 'Dashboard admin';
+    sideNav.classList.add('admin-nav');
     document.querySelector('#admin-name').textContent = user.name || user.user_number;
     document.querySelector('#avatar-initials').textContent = (user.name || user.user_number || 'A').trim().charAt(0).toUpperCase();
     sideNav.innerHTML = `
@@ -223,7 +393,12 @@ function showAdmin(user) {
         <a class="nav-link" href="#admin-manager" data-admin-module="lecturers"><span class="nav-icon">♙</span>Dosen</a>
         <a class="nav-link" href="#admin-manager" data-admin-module="courses"><span class="nav-icon">▤</span>Mata kuliah</a>
         <a class="nav-link" href="#admin-manager" data-admin-module="semesters"><span class="nav-icon">▦</span>Semester</a>
-        <a class="nav-link" href="#admin-manager" data-admin-module="studyPlans"><span class="nav-icon">▧</span>KST</a>`;
+        <a class="nav-link" href="#admin-manager" data-admin-module="faculties"><span class="nav-icon">⌂</span>Fakultas</a>
+        <a class="nav-link" href="#admin-manager" data-admin-module="studyPrograms"><span class="nav-icon">◈</span>Program studi</a>
+        <a class="nav-link" href="#admin-manager" data-admin-module="lecturerCourses"><span class="nav-icon">◷</span>Jadwal dosen</a>
+        <a class="nav-link" href="#admin-manager" data-admin-module="studyPlans"><span class="nav-icon">▧</span>KST</a>
+        <a class="nav-link" href="#admin-manager" data-admin-module="studyPlanDetails"><span class="nav-icon">▤</span>Detail KST</a>
+        <a class="nav-link" href="#admin-manager" data-admin-module="attendances"><span class="nav-icon">✓</span>Presensi &amp; tugas</a>`;
     setAdminModule('overview');
 }
 
@@ -291,7 +466,7 @@ function renderDashboard({ student, study_plans: studyPlans = [] }) {
                     <h3>${escapeHtml(semester?.semester_name || 'Semester')}</h3>
                     <span class="plan-year">Tahun akademik ${escapeHtml(semester?.academic_year)}</span>
                 </div>
-                <span class="badge${plan.status ? '' : ' inactive'}">${plan.status ? 'Aktif' : 'Tidak aktif'}</span>
+                <span class="badge${isEnabled(plan.status) ? '' : ' inactive'}">${isEnabled(plan.status) ? 'Aktif' : 'Tidak aktif'}</span>
             </div>
             <ul class="course-list">${courses}</ul>
         </article>`;
@@ -300,28 +475,55 @@ function renderDashboard({ student, study_plans: studyPlans = [] }) {
 
 async function loadAdmin(token, user) {
     const selectedModule = activeAdminModule;
-    const [roles, programs, students, lecturers, courses, semesters, studyPlans] = await Promise.all([
-        request('roles', { token }),
+    const [
+        faculties,
+        programs,
+        students,
+        lecturers,
+        courses,
+        semesters,
+        lecturerCourses,
+        studyPlans,
+        studyPlanDetails,
+        attendances,
+        attendanceStatuses,
+    ] = await Promise.all([
+        request('faculties', { token }),
         request('study-programs', { token }),
         request('students', { token }),
         request('lecturers', { token }),
         request('courses', { token }),
         request('semesters', { token }),
+        request('lecturer-courses', { token }),
         request('study-plans', { token }),
+        request('study-plan-details', { token }),
+        request('attendances', { token }),
+        request('attendance-statuses', { token }),
     ]);
 
     adminData = {
+        faculties: faculties.data,
+        studyPrograms: programs.data,
+        students: students.data,
+        lecturers: lecturers.data,
+        courses: courses.data,
+        semesters: semesters.data,
+        lecturerCourses: lecturerCourses.data,
+        studyPlans: studyPlans.data,
+        studyPlanDetails: studyPlanDetails.data,
+        attendances: attendances.data,
+    };
+    adminLookups = {
+        faculties: faculties.data,
+        programs: programs.data,
         students: students.data,
         lecturers: lecturers.data,
         courses: courses.data,
         semesters: semesters.data,
         studyPlans: studyPlans.data,
-    };
-    adminLookups = {
-        roles: roles.data,
-        programs: programs.data,
-        students: students.data,
-        semesters: semesters.data,
+        lecturerCourses: lecturerCourses.data,
+        studyPlanDetails: studyPlanDetails.data,
+        attendanceStatuses: attendanceStatuses.data,
     };
 
     document.querySelector('#admin-student-count').textContent = adminData.students.length;
@@ -406,9 +608,18 @@ function openRecordDialog(record = null) {
     document.querySelector('#save-record-button').disabled = false;
     recordMessage.textContent = '';
     recordFields.innerHTML = fields.map((field) => {
-        const value = record?.[field.name] ?? '';
+        let value = record?.[field.name] ?? '';
+        if (record && field.boolean) {
+            value = isEnabled(value) ? 'true' : 'false';
+        } else if (field.type === 'time' && value) {
+            value = String(value).slice(0, 5);
+        } else if (field.type === 'datetime-local' && value) {
+            value = String(value).replace(' ', 'T').slice(0, 16);
+        }
         const required = field.required ? ' required' : '';
         const step = field.step ? ` step="${escapeHtml(field.step)}"` : '';
+        const min = field.min !== undefined ? ` min="${escapeHtml(field.min)}"` : '';
+        const max = field.max !== undefined ? ` max="${escapeHtml(field.max)}"` : '';
         if (field.type === 'select') {
             const options = field.options().map((option) => `<option value="${escapeHtml(option.value)}"${String(option.value) === String(value) ? ' selected' : ''}>${escapeHtml(option.label)}</option>`).join('');
             return `<label class="field admin-field" for="record-${field.name}">${escapeHtml(field.label)}
@@ -416,8 +627,14 @@ function openRecordDialog(record = null) {
             </label>`;
         }
 
+        if (field.type === 'textarea') {
+            return `<label class="field admin-field" for="record-${field.name}">${escapeHtml(field.label)}
+                <textarea id="record-${field.name}" name="${field.name}"${required}>${escapeHtml(value)}</textarea>
+            </label>`;
+        }
+
         return `<label class="field admin-field" for="record-${field.name}">${escapeHtml(field.label)}
-            <input id="record-${field.name}" name="${field.name}" type="${field.type || 'text'}" value="${escapeHtml(value)}"${field.type === 'number' ? ' min="0"' : ''}${step}${required}>
+            <input id="record-${field.name}" name="${field.name}" type="${field.type || 'text'}" value="${escapeHtml(value)}"${min}${max}${step}${required}>
         </label>`;
     }).join('');
     recordDialog.showModal();

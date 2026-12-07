@@ -12,6 +12,13 @@ class Study_plan extends Model
         'semester_id',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'status' => 'boolean',
+        ];
+    }
+
     public function semester()
     {
         return $this->belongsTo(Semester::class);

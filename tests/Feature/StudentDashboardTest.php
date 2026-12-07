@@ -22,7 +22,7 @@ class StudentDashboardTest extends TestCase
 
     public function test_dashboard_returns_only_the_authenticated_students_data(): void
     {
-        $role = Role::create(['name' => 'student']);
+        $role = Role::create(['name' => 'mahasiswa']);
         $user = User::create([
             'user_number' => 'S-100',
             'password' => 'password',

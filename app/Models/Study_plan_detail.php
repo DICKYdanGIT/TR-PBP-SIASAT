@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Services\AcademicProgress;
 
 class Study_plan_detail extends Model
 {
@@ -13,6 +14,14 @@ class Study_plan_detail extends Model
         'study_plan_id',
         'lecturer_course_id',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'total_score' => 'integer',
+            'is_passed' => 'boolean',
+        ];
+    }
 
     public function lecturer_course()
     {
@@ -42,27 +51,29 @@ class Study_plan_detail extends Model
                 'is_passed' => false,
             ]);
 
+            $this->refreshStudentGpa();
+
             return;
         }
 
-        $average = round($scores->avg(), 2);
-
-        if ($average > 90) {
-            $grade = 'A';
-        } elseif ($average >= 80) {
-            $grade = 'B';
-        } elseif ($average >= 70) {
-            $grade = 'C';
-        } elseif ($average >= 60) {
-            $grade = 'D';
-        } else {
-            $grade = 'E';
-        }
+        $average = (int) floor($scores->avg());
+        $grade = AcademicProgress::gradeForScore($average);
 
         $this->update([
             'total_score' => $average,
             'grade_letter' => $grade,
-            'is_passed' => in_array($grade, ['A', 'B', 'C']),
+            'is_passed' => in_array($grade, ['A', 'AB', 'B', 'BC', 'C'], true),
         ]);
+
+        $this->refreshStudentGpa();
+    }
+
+    private function refreshStudentGpa(): void
+    {
+        $student = $this->study_plan?->student;
+
+        if ($student) {
+            app(AcademicProgress::class)->refreshCumulativeGpa($student);
+        }
     }
 }
