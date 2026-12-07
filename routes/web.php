@@ -2,10 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('student-dashboard');
-});
-
-Route::get('/admin', function () {
-    return view('student-dashboard');
-})->name('admin.dashboard');
+// React SPA: semua tampilan ditangani oleh resources/js/main.jsx
+Route::view('/', 'app');
+Route::view('/admin', 'app')->name('admin.dashboard');

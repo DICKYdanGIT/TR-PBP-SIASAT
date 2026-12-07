@@ -17,6 +17,7 @@ class StudentController extends Controller
                 'study_plan.semester',
                 'study_plan.study_plan_detail.lecturer_course.course',
                 'study_plan.study_plan_detail.lecturer_course.lecturer',
+                'study_plan.study_plan_detail.attendance.attendance_status',
             ])
             ->first();
 
