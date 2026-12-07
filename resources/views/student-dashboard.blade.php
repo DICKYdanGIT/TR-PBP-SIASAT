@@ -10,10 +10,13 @@
 <body>
     <div id="app-shell" class="app-shell">
         <aside id="sidebar" class="sidebar" aria-label="Navigasi utama" hidden>
-            <a class="brand" href="#dashboard-home" aria-label="Siasat PBP - Dashboard">
-                <span class="brand-mark">S</span>
-                <span>SIASAT<span class="brand-light">PBP</span></span>
-            </a>
+            <div class="sidebar-mobile-head">
+                <a class="brand" href="#dashboard-home" aria-label="Siasat PBP - Dashboard">
+                    <span class="brand-mark">S</span>
+                    <span>SIASAT<span class="brand-light">PBP</span></span>
+                </a>
+                <button id="close-mobile-nav" class="mobile-nav-close" type="button" aria-label="Tutup navigasi">×</button>
+            </div>
 
             <span class="nav-caption">MENU UTAMA</span>
             <nav id="side-nav" class="side-nav">
@@ -38,10 +41,15 @@
 
         <div class="main-column">
             <header id="topbar" class="topbar" hidden>
-                <div>
-                    <span class="topbar-label">PORTAL AKADEMIK</span>
-                    <span class="topbar-divider">/</span>
-                    <span id="page-name">Dashboard mahasiswa</span>
+                <div class="topbar-left">
+                    <button id="open-mobile-nav" class="mobile-nav-button" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Buka navigasi">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <div>
+                        <span class="topbar-label">PORTAL AKADEMIK</span>
+                        <span class="topbar-divider">/</span>
+                        <span id="page-name">Dashboard mahasiswa</span>
+                    </div>
                 </div>
                 <div class="topbar-user">
                     <span id="avatar-initials" class="avatar">S</span>
@@ -76,6 +84,10 @@
                             <span class="eyebrow">SELAMAT DATANG KEMBALI</span>
                             <h2>Masuk ke akunmu</h2>
                             <p class="login-subtitle">Lihat informasi akademik dan KST milikmu.</p>
+                            <div class="login-role-tags" aria-label="Jenis akun">
+                                <span>Mahasiswa</span>
+                                <span>Admin</span>
+                            </div>
                             <form id="login-form" class="login-form">
                                 <label class="field" for="user-number">
                                     Nomor pengguna
