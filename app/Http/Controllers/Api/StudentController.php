@@ -59,7 +59,7 @@ class StudentController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'batch_of' => ['nullable', 'integer', 'between:1900,'.(now()->year + 1)],
             'current_semester' => ['nullable', 'integer', 'between:1,14'],
-            'total_credits' => ['nullable', 'integer', 'between:0,200'],
+            'total_credits' => ['nullable', 'integer', 'between:0,150'],
             'email' => ['nullable', 'email', Rule::unique('students', 'email')->ignore($student->id)],
             'is_active' => ['boolean'],
             'study_program_id' => ['nullable', 'integer', 'exists:study_programs,id'],

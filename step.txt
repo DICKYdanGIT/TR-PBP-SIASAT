@@ -1,0 +1,16 @@
+php artisan storage:link
+
+
+php artisan install:api
+
+php artisan make:model <nama> -m
+
+
+
+pakai Laravel sanctum
+
+
+note:
+di my.ini
+;default_storage_engine=MYISAM
+default_storage_engine=InnoDB
